@@ -37,7 +37,6 @@ function teluguToEnglish(text) {
 
     if (consonants[char]) {
       result += consonants[char]
-
       const next = characters[i + 1]
 
       if (vowelSigns[next]) {
@@ -115,22 +114,19 @@ function SupportDashboard({ answers }) {
         {
           title: 'Hospital Visit Support',
           telugu: 'ఆసుపత్రికి వెళ్లడానికి సహాయం',
-          description:
-            'Get help when you need to visit a hospital or clinic.',
+          description: 'Get help when you need to visit a hospital or clinic.',
           keywords: ['hospital', 'clinic', 'doctor', 'ఆసుపత్రి', 'హాస్పిటల్'],
         },
         {
           title: 'Transport Assistance',
           telugu: 'ప్రయాణ సౌకర్యం',
-          description:
-            'Find support with travelling to your healthcare visit.',
+          description: 'Find support with travelling to your healthcare visit.',
           keywords: ['transport', 'travel', 'vehicle', 'bus', 'ప్రయాణం', 'వాహనం'],
         },
         {
           title: 'Someone to Accompany You',
           telugu: 'మీతో పాటు వచ్చే వ్యక్తి',
-          description:
-            'Request someone to accompany you during your visit.',
+          description: 'Request someone to accompany you during your visit.',
           keywords: ['accompany', 'someone', 'person', 'companion', 'తోడు', 'వ్యక్తి'],
         },
       ]
@@ -138,22 +134,19 @@ function SupportDashboard({ answers }) {
         {
           title: 'Pregnancy Check-up Support',
           telugu: 'గర్భధారణ పరీక్షలకు సహాయం',
-          description:
-            'Keep track of your pregnancy healthcare follow-ups.',
+          description: 'Keep track of your pregnancy healthcare follow-ups.',
           keywords: ['checkup', 'check-up', 'pregnancy', 'pregnant', 'గర్భం', 'పరీక్ష'],
         },
         {
           title: 'Transport Assistance',
           telugu: 'ప్రయాణ సౌకర్యం',
-          description:
-            'Find support with travelling to your check-up.',
+          description: 'Find support with travelling to your check-up.',
           keywords: ['transport', 'travel', 'vehicle', 'bus', 'ప్రయాణం', 'వాహనం'],
         },
         {
           title: 'Accompaniment Support',
           telugu: 'మీతో పాటు వచ్చే వ్యక్తి',
-          description:
-            'Get help arranging someone to accompany you.',
+          description: 'Get help arranging someone to accompany you.',
           keywords: ['accompany', 'someone', 'person', 'companion', 'తోడు', 'వ్యక్తి'],
         },
       ]
@@ -191,7 +184,6 @@ function SupportDashboard({ answers }) {
     window.speechSynthesis.speak(message)
   }
 
-  // Stop the microphone safely.
   const stopListening = () => {
     listeningRef.current = false
     clearTimers()
@@ -209,7 +201,6 @@ function SupportDashboard({ answers }) {
     }
   }
 
-  // Select an option using either voice or a button.
   const selectOption = (option) => {
     stopListening()
     setSelectedOption(option)
@@ -221,7 +212,6 @@ function SupportDashboard({ answers }) {
     )
   }
 
-  // Match the user's spoken request with the available options.
   const findOption = (transcript) => {
     const spoken = transcript.toLowerCase()
 
@@ -280,9 +270,7 @@ function SupportDashboard({ answers }) {
       setSelectedOption(null)
       setStatus('మరోసారి సహాయం ఎంచుకోండి')
 
-      speak(
-        'సరే. దయచేసి మీకు కావలసిన సహాయాన్ని మరోసారి ఎంచుకోండి.'
-      )
+      speak('సరే. దయచేసి మీకు కావలసిన సహాయాన్ని మరోసారి ఎంచుకోండి.')
     } else {
       setStatus('దయచేసి అవును లేదా కాదు అని చెప్పండి.')
 
@@ -293,7 +281,6 @@ function SupportDashboard({ answers }) {
     }
   }
 
-  // Start listening for either a support request or confirmation.
   const startListening = (mode = 'select') => {
     const SpeechRecognition =
       window.SpeechRecognition ||
@@ -322,7 +309,6 @@ function SupportDashboard({ answers }) {
       if (!listeningRef.current) return
 
       const transcript = transcriptRef.current.trim()
-
       stopListening()
 
       if (!transcript) {
@@ -332,7 +318,6 @@ function SupportDashboard({ answers }) {
           'మీ మాటలు వినిపించలేదు. దయచేసి మరోసారి చెప్పండి.',
           () => startListening(mode)
         )
-
         return
       }
 
@@ -364,10 +349,7 @@ function SupportDashboard({ answers }) {
         }
       }
 
-      if (
-        transcriptRef.current.trim() ||
-        interimTranscript.trim()
-      ) {
+      if (transcriptRef.current.trim() || interimTranscript.trim()) {
         clearTimeout(silenceTimerRef.current)
 
         silenceTimerRef.current = setTimeout(
@@ -401,10 +383,7 @@ function SupportDashboard({ answers }) {
       }
     }
 
-    maxTimerRef.current = setTimeout(
-      finishListening,
-      10000
-    )
+    maxTimerRef.current = setTimeout(finishListening, 10000)
 
     try {
       recognition.start()
@@ -414,22 +393,13 @@ function SupportDashboard({ answers }) {
     }
   }
 
-  // Welcome the user when the dashboard opens.
+  // Stop dashboard listening when the dashboard closes.
   useEffect(() => {
-    const message = isElderly
-      ? 'నమస్కారం! మీ వృద్ధుల సహాయ విభాగానికి స్వాగతం. మీకు ఏ విధంగా సహాయపడగలం?'
-      : 'నమస్కారం! మీ గర్భిణీ స్త్రీల సహాయ విభాగానికి స్వాగతం. మీకు ఏ విధంగా సహాయపడగలం?'
-
-    const timer = setTimeout(() => {
-      speak(message)
-    }, 700)
-
     return () => {
-      clearTimeout(timer)
       stopListening()
       window.speechSynthesis.cancel()
     }
-  }, [isElderly])
+  }, [])
 
   return (
     <div className="dashboard-page">
@@ -500,9 +470,7 @@ function SupportDashboard({ answers }) {
                   : 'Speak your request / మీ అవసరాన్ని చెప్పండి'}
               </h4>
 
-              <p className="dashboard-status">
-                {status}
-              </p>
+              <p className="dashboard-status">{status}</p>
             </div>
 
             <div className="dashboard-or-divider">
@@ -521,14 +489,8 @@ function SupportDashboard({ answers }) {
                   onClick={() => selectOption(option)}
                 >
                   <h4>{option.title}</h4>
-
-                  <p className="option-telugu">
-                    {option.telugu}
-                  </p>
-
-                  <p className="option-description">
-                    {option.description}
-                  </p>
+                  <p className="option-telugu">{option.telugu}</p>
+                  <p className="option-description">{option.description}</p>
                 </button>
               ))}
             </div>
@@ -537,13 +499,8 @@ function SupportDashboard({ answers }) {
               <div className="dashboard-confirmation">
                 <h3>Confirm your request / మీ అభ్యర్థనను నిర్ధారించండి</h3>
 
-                <p>
-                  {selectedOption.title}
-                </p>
-
-                <p className="option-telugu">
-                  {selectedOption.telugu}
-                </p>
+                <p>{selectedOption.title}</p>
+                <p className="option-telugu">{selectedOption.telugu}</p>
 
                 <div className="dashboard-confirm-buttons">
                   <button
@@ -580,18 +537,11 @@ function SupportDashboard({ answers }) {
             <div className="success-icon">✓</div>
 
             <h2>Request Recorded!</h2>
-
             <h3>మీ అభ్యర్థన నమోదు చేయబడింది</h3>
 
-            <p>
-              Your selected support request:
-            </p>
-
+            <p>Your selected support request:</p>
             <h3>{selectedOption?.title}</h3>
-
-            <p className="option-telugu">
-              {selectedOption?.telugu}
-            </p>
+            <p className="option-telugu">{selectedOption?.telugu}</p>
 
             <p>
               PalikeThodu will help coordinate the required support.
@@ -643,6 +593,7 @@ function RegistrationPage() {
   ]
 
   const [step, setStep] = useState(0)
+  const [started, setStarted] = useState(false)
 
   const [answers, setAnswers] = useState({
     name: '',
@@ -655,7 +606,9 @@ function RegistrationPage() {
   const [listening, setListening] = useState(false)
   const [awaitingConfirmation, setAwaitingConfirmation] = useState(false)
   const [completed, setCompleted] = useState(false)
-  const [status, setStatus] = useState('ప్రారంభిస్తోంది...')
+  const [status, setStatus] = useState(
+    'వాయిస్ నమోదు ప్రారంభించడానికి బటన్ నొక్కండి'
+  )
 
   const answersRef = useRef({
     name: '',
@@ -843,9 +796,7 @@ function RegistrationPage() {
             setCompleted(true)
             setStatus('నమోదు పూర్తయింది')
 
-            speak(
-              'ధన్యవాదాలు! మీ వివరాలు నమోదు చేయబడ్డాయి.'
-            )
+            speak('ధన్యవాదాలు! మీ వివరాలు నమోదు చేయబడ్డాయి.')
           }
         } else if (saidNo) {
           setAwaitingConfirmation(false)
@@ -955,30 +906,35 @@ function RegistrationPage() {
       }
     }
 
-    maxTimerRef.current = setTimeout(
-      finishListening,
-      10000
-    )
+    maxTimerRef.current = setTimeout(finishListening, 10000)
 
     createRecognition()
   }
 
+  // Start speech only after the user clicks the button.
+  const startRegistration = () => {
+    if (started) return
+
+    setStarted(true)
+
+    speak(
+      'నమస్కారం! Welcome to PalikeThodu. మీ పేరు చెప్పగలరా?',
+      () => startListening('answer', 0)
+    )
+  }
+
+  // Clean up when registration closes.
   useEffect(() => {
-    const timer = setTimeout(() => {
-      speak(
-        questions[0].prompt,
-        () => startListening('answer', 0)
-      )
-    }, 800)
-
     return () => {
-      clearTimeout(timer)
-
       listeningRef.current = false
       clearListeningTimers()
 
       if (recognitionRef.current) {
-        recognitionRef.current.stop()
+        try {
+          recognitionRef.current.stop()
+        } catch (error) {
+          // Recognition may already have stopped.
+        }
       }
 
       window.speechSynthesis.cancel()
@@ -990,7 +946,6 @@ function RegistrationPage() {
     return <SupportDashboard answers={answers} />
   }
 
-  // Main voice registration screen.
   return (
     <div className="registration-page">
       <div className="registration-card">
@@ -1005,6 +960,27 @@ function RegistrationPage() {
           {questions[step].english}
         </p>
 
+        {!started && (
+          <button
+            type="button"
+            onClick={startRegistration}
+            style={{
+              margin: '24px auto',
+              padding: '15px 32px',
+              border: 'none',
+              borderRadius: '12px',
+              background: '#087f6b',
+              color: '#ffffff',
+              fontSize: '17px',
+              fontWeight: '600',
+              cursor: 'pointer',
+              display: 'block',
+            }}
+          >
+            🎙 ప్రారంభించండి / Start Voice Registration
+          </button>
+        )}
+
         <p className="progress-text">
           {step + 1} / {questions.length}
         </p>
@@ -1015,9 +991,7 @@ function RegistrationPage() {
           <span>🎙</span>
         </div>
 
-        <p className="voice-status">
-          {status}
-        </p>
+        <p className="voice-status">{status}</p>
 
         {currentAnswer && (
           <div className="spoken-answer">
@@ -1026,13 +1000,17 @@ function RegistrationPage() {
           </div>
         )}
 
-        <p className="voice-help">
-          దయచేసి మైక్రోఫోన్ దగ్గర మాట్లాడండి
-        </p>
+        {started && (
+          <>
+            <p className="voice-help">
+              దయచేసి మైక్రోఫోన్ దగ్గర మాట్లాడండి
+            </p>
 
-        <p className="voice-help-english">
-          Please speak clearly near the microphone
-        </p>
+            <p className="voice-help-english">
+              Please speak clearly near the microphone
+            </p>
+          </>
+        )}
       </div>
     </div>
   )
