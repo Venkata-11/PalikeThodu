@@ -2,6 +2,80 @@
 import { useEffect, useState, useRef } from 'react'
 import './App.css'
 
+// Use Microsoft Shruti Natural Telugu voice when available.
+function speakTelugu(text, onEnd, rate = 0.85) {
+  const synth = window.speechSynthesis
+
+  synth.cancel()
+
+  let hasStarted = false
+
+  const speakNow = () => {
+    if (hasStarted) return
+
+    const voices = synth.getVoices()
+
+    if (!voices.length) return
+
+    hasStarted = true
+    synth.removeEventListener('voiceschanged', speakNow)
+
+    const shruti = voices.find(
+      voice =>
+        (voice.name.includes('శ్రుతి') ||
+          /shruti/i.test(voice.name)) &&
+        voice.lang === 'te-IN'
+    )
+
+    const teluguVoice = shruti || voices.find(
+      voice => voice.lang === 'te-IN'
+    )
+
+    const message = new SpeechSynthesisUtterance(text)
+
+    message.lang = 'te-IN'
+    message.rate = rate
+    message.pitch = 1
+    message.volume = 1
+
+    if (teluguVoice) {
+      message.voice = teluguVoice
+    }
+
+    message.onend = () => {
+      if (onEnd) {
+        setTimeout(onEnd, 350)
+      }
+    }
+
+    synth.speak(message)
+  }
+
+  speakNow()
+
+  if (!hasStarted) {
+    synth.addEventListener('voiceschanged', speakNow)
+
+    setTimeout(() => {
+      if (!hasStarted) {
+        synth.removeEventListener('voiceschanged', speakNow)
+
+        const message = new SpeechSynthesisUtterance(text)
+        message.lang = 'te-IN'
+        message.rate = rate
+        message.pitch = 1
+        message.volume = 1
+
+        message.onend = () => {
+          if (onEnd) setTimeout(onEnd, 350)
+        }
+
+        synth.speak(message)
+      }
+    }, 1500)
+  }
+}
+
 // Convert Telugu script into approximate English spelling.
 function teluguToEnglish(text) {
   const vowels = {
@@ -168,20 +242,7 @@ function SupportDashboard({ answers }) {
   }
 
   const speak = (text, onEnd) => {
-    window.speechSynthesis.cancel()
-
-    const message = new SpeechSynthesisUtterance(text)
-    message.lang = 'te-IN'
-    message.rate = 0.85
-    message.pitch = 1
-
-    message.onend = () => {
-      if (onEnd) {
-        setTimeout(onEnd, 400)
-      }
-    }
-
-    window.speechSynthesis.speak(message)
+    speakTelugu(text, onEnd, 0.85)
   }
 
   const stopListening = () => {
@@ -634,20 +695,7 @@ function RegistrationPage() {
   }
 
   const speak = (text, onEnd) => {
-    window.speechSynthesis.cancel()
-
-    const message = new SpeechSynthesisUtterance(text)
-    message.lang = 'te-IN'
-    message.rate = 0.85
-    message.pitch = 1
-
-    message.onend = () => {
-      if (onEnd) {
-        setTimeout(onEnd, 350)
-      }
-    }
-
-    window.speechSynthesis.speak(message)
+    speakTelugu(text, onEnd, 0.85)
   }
 
   const startListening = (mode, questionIndex = step) => {
